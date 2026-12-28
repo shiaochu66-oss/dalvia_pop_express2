@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dalvia Pop Express - Tienda Online 3D</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff6b9d, #c44569);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .cart-btn {
+            background: linear-gradient(45deg, #ff6b9d, #c44569);
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: transform 0.3s;
+            position: relative;
+        }
+
+        .cart-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .cart-count {
+            background: white;
+            color: #c44569;
+            border-radius: 50%;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        /* Hero Section */
+        .hero {
+            margin-top: 80px;
+            padding: 3rem 2rem;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            animation: moveBackground 20s linear infinite;
+        }
+
+        @keyframes moveBackground {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(20px, 20px); }
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Banner Promocional */
+        .promo-banner {
+            background: linear-gradient(45deg, #ff6b9d, #c44569, #ff8c42);
+            padding: 1rem;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+            animation: pulse 2s infinite;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Section Titles */
+        .section-title {
+            text-align: center;
+            color: white;
+            font-size: 2.5rem;
+            margin: 3rem 0 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(45deg, #ff6b9d, #c44569);
+            margin: 1rem auto;
+            border-radius: 2px;
+        }
+
+        /* Products Grid */
+        .products-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(45deg, #ff6b9d, #c44569);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            z-index: 10;
+            box-shadow: 0 4px 15px rgba(196, 69, 105, 0.4);
+        }
+
+        .product-badge.discount {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+        }
+
+        .product-badge.new {
+            background: linear-gradient(45deg, #11998e, #38ef7d);
+        }
+
+        .product-3d {
+            width: 100%;
+            height: 280px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            position: relative;
+            cursor: grab;
+        }
+
+        .product-3d:active {
+            cursor: grabbing;
+        }
+
+        .product-info {
+            padding: 1.5rem;
+        }
+
+        .product-title {
+            font-size: 1.4rem;
+            color: #333;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .product-description {
+            color: #666;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .product-benefits {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .benefit-tag {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+        }
+
+        .price-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .old-price {
+            text-decoration: line-through;
+            color: #999;
+            font-size: 1rem;
+        }
+
+        .price {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #c44569;
+        }
+
+        .discount-badge {
+            background: #ff416c;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .add-to-cart {
+            width: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            padding: 1rem;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .add-to-cart:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Combos Section */
+        .combos-section {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 3rem 2rem;
+            margin: 3rem 0;
+        }
+
+        .combo-card {
+            background: white;
+            border-radius: 25px;
+            padding: 2rem;
+            margin: 1rem;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .combo-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(45deg, #ff6b9d, #c44569, #ff8c42);
+        }
+
+        .combo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .combo-title {
+            font-size: 1.8rem;
+            color: #333;
+        }
+
+        .combo-badge {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        .combo-items {
+            display: flex;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .combo-item {
+            flex: 1;
+            min-width: 150px;
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .combo-item-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .combo-item-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.3rem;
+        }
+
+        .combo-item-price {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .combo-price-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 2px dashed #ddd;
+        }
+
+        .combo-old-price {
+            font-size: 1.2rem;
+            color: #999;
+            text-decoration: line-through;
+        }
+
+        .combo-price {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #c44569;
+        }
+
+        .combo-savings {
+            background: #38ef7d;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        /* Promotions Section */
+        .promo-section {
+            padding: 3rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .promo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .promo-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .promo-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .promo-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(45deg, #ff6b9d, #c44569);
+        }
+
+        .promo-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .promo-title {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .promo-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .promo-code {
+            background: #f0f0f0;
+            border: 2px dashed #c44569;
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 1.2rem;
+            color: #c44569;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .promo-code:hover {
+            background: #c44569;
+            color: white;
+        }
+
+        /* Cart Sidebar */
+        .cart-sidebar {
+            position: fixed;
+            right: -400px;
+            top: 0;
+            width: 400px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.2);
+            transition: right 0.3s;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-sidebar.active {
+            right: 0;
+        }
+
+        .cart-header {
+            padding: 1.5rem;
+            background: linear-gradient(45deg, #ff6b9d, #c44569);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+        }
+
+        .cart-item img {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-title {
+            font-weight: bold;
+            margin-bottom: 0.3rem;
+        }
+
+        .cart-item-price {
+            color: #c44569;
+            font-weight: bold;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .quantity-btn {
+            background: #f0f0f0;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .cart-footer {
+            padding: 1.5rem;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .discount-applied {
+            background: #38ef7d;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            padding: 1rem;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .checkout-btn:hover {
+            transform: scale(1.02);
+        }
+
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1500;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, #ff6b9d, #c44569);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 3000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* 3D Hint */
+        .rotate-hint {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 5;
+        }
+
+        .product-3d:hover .rotate-hint {
+            opacity: 1;
+        }
+
+        /* Happy Hour Timer */
+        .happy-hour {
+            background: linear-gradient(45deg, #11998e, #38ef7d);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 20px;
+            text-align: center;
+            margin: 2rem auto;
+            max-width: 600px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .happy-hour h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .timer {
+            font-size: 2.5rem;
+            font-weight: bold;
+            font-family: monospace;
+            margin: 1rem 0;
+        }
+
+        @media (max-width: 768px) {
+            .products-container {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .cart-sidebar {
+                width: 100%;
+                right: -100%;
+            }
+            
+            .combo-items {
+                flex-direction: column;
+            }
+        }
+        
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            🥤 Dalvia Pop Express
+        </div>
+        <button class="cart-btn" onclick="toggleCart()">
+            🛒 Carrito <span class="cart-count" id="cartCount">0</span>
+        </button>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <h1>🥤 Bebidas Naturales 3D</h1>
+        <p>¡Explora nuestros vasos en 3D interactivo y aprovecha nuestras promociones!</p>
+    </section>
+    
+    <!-- Banner Promocional -->
+    <div class="promo-banner">
+        🔥 ¡PROMOCIÓN ESPECIAL! 20% OFF en todos los productos con el código: DALVIA20 🔥
+    </div>
+
+    <!-- Happy Hour -->
+    <div class="happy-hour">
+        <h3>⏰ ¡HAPPY HOUR! ⏰</h3>
+        <p>2x1 en todos los productos</p>
+        <div class="timer" id="happyHourTimer">00:00:00</div>
+        <p style="font-size: 0.9rem; opacity: 0.9;">*Válido de 2:00 PM a 5:00 PM</p>
+    </div>
+
+    <!-- Sección de Promociones -->
+    <h2 class="section-title">🎉 Promociones Especiales</h2>
+    
+    <div class="promo-section">
+        <div class="promo-grid">
+            <div class="promo-card">
+                <div class="promo-icon">🎁</div>
+                <h3 class="promo-title">Primera Compra</h3>
+                <p class="promo-description">Obtén un 15% de descuento en tu primera compra. ¡Bienvenido a Dalvia Pop!</p>
+                <div class="promo-code" onclick="applyPromo('BIENVENIDO15')">BIENVENIDO15</div>
+            </div>
+
+            <div class="promo-card">
+                <div class="promo-icon">👥</div>
+                <h3 class="promo-title">Trae un Amigo</h3>
+                <p class="promo-description">Refiere a un amigo y ambos reciben Bs 3.00 de descuento en su próxima compra.</p>
+                <div class="promo-code" onclick="applyPromo('AMIGO3')">AMIGO3</div>
+            </div>
+
+            <div class="promo-card">
+                <div class="promo-icon">📅</div>
+                <h3 class="promo-title">Cumpleaños</h3>
+                <p class="promo-description">¡Feliz cumpleaños! Disfruta de un producto GRATIS en tu día especial.</p>
+                <div class="promo-code" onclick="applyPromo('CUMPLE')">CUMPLE</div>
+            </div>
+
+            <div class="promo-card">
+                <div class="promo-icon">🌟</div>
+                <h3 class="promo-title">Cliente Frecuente</h3>
+                <p class="promo-description">Acumula 10 compras y la número 11 es completamente GRATIS.</p>
+                <div class="promo-code" onclick="applyPromo('FRECUENTE')">FRECUENTE</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección de Combos -->
+    <div class="combos-section">
+        <h2 class="section-title">🎁 Combos Especiales</h2>
+
+        <div class="products-container">
+            <!-- Combo 1 -->
+            <div class="combo-card">
+                <div class="combo-header">
+                    <h3 class="combo-title">🥤 Combo Energía Total</h3>
+                    <span class="combo-badge">AHORRA Bs 6.00</span>
+                </div>
+                <div class="combo-items">
+                    <div class="combo-item">
+                        <div class="combo-item-icon">🥤</div>
+                        <div class="combo-item-name">Frappé 3 en 1</div>
+                        <div class="combo-item-price">Bs 11.00</div>
+                    </div>
+                    <div class="combo-item">
+                        <div class="combo-item-icon">☕</div>
+                        <div class="combo-item-name">Café con Ganoderma</div>
+                        <div class="combo-item-price">Bs 10.00</div>
+                    </div>
+                    <div class="combo-item">
+                        <div class="combo-item-icon">🥛</div>
+                        <div class="combo-item-name">Malteada Cremosa</div>
+                        <div class="combo-item-price">Bs 10.00</div>
+                    </div>
+                </div>
+                <div class="combo-price-container">
+                    <div>
+                        <span class="combo-old-price">Bs 31.00</span>
+                        <span class="combo-price">Bs 25.00</span>
+                    </div>
+                    <span class="combo-savings">¡Ahorra 19%!</span>
+                </div>
+                <button class="add-to-cart" onclick="addComboToCart(1)" style="margin-top: 1rem;">
+                    Agregar Combo al Carrito 🛒
+                </button>
+            </div>
+
+            <!-- Combo 2 -->
+            <div class="combo-card">
+                <div class="combo-header">
+                    <h3 class="combo-title">🌿 Combo Saludable</h3>
+                    <span class="combo-badge">AHORRA Bs 6.00</span>
+                </div>
+                <div class="combo-items">
+                    <div class="combo-item">
+                        <div class="combo-item-icon">🌿</div>
+                        <div class="combo-item-name">Aloe Vera Refrescante</div>
+                        <div class="combo-item-price">Bs 10.00</div>
+                    </div>
+                    <div class="combo-item">
+                        <div class="combo-item-icon">🌾</div>
+                        <div class="combo-item-name">Espirulina Multicereal</div>
+                        <div class="combo-item-price">Bs 11.00</div>
+                    </div>
+                    <div class="combo-item">
+                        <div class="combo-item-icon">☕</div>
+                        <div class="combo-item-name">Café Cremoso Premium</div>
+                        <div class="combo-item-price">Bs 10.00</div>
+                    </div>
+                </div>
+                <div class="combo-price-container">
+                    <div>
+                        <span class="combo-old-price">Bs 31.00</span>
+                        <span class="combo-price">Bs 25.00</span>
+                    </div>
+                    <span class="combo-savings">¡Ahorra 19%!</span>
+                </div>
+                <button class="add-to-cart" onclick="addComboToCart(2)" style="margin-top: 1rem;">
+                    Agregar Combo al Carrito 🛒
+                </button>
+            </div>
+
+            <!-- Combo 3 -->
+            <div class="combo-card">
+                <div class="combo-header">
+                    <h3 class="combo-title">👨‍👩‍👧‍👦 Combo Familiar</h3>
+                    <span class="combo-badge">AHORRA Bs 8.00</span>
+                </div>
+                <div class="combo-items">
+                    <div class="combo-item">
+                        <div class="combo-item-icon">🥤</div>
+                        <div class="combo-item-name">Frappé 3 en 1</div>
+                        <div class="combo-item-price">Bs 11.00</div>
+                    </div>
+                    <div class="combo-item">
+                        <div class="combo-item-icon">🌿</div>
+                        <div class="combo-item-name">Aloe Vera Refrescante</div>
+                        <div class="combo-item-price">Bs 10.00</div>
+                    </div>
+                    <div class="combo-item">
+                        <div class="combo-item-icon">🥛</div>
+                        <div class="combo-item-name">Malteada Cremosa</div>
+                        <div class="combo-item-price">Bs 10.00</div>
+                    </div>
+                    <div class="combo-item">
+                        <div class="combo-item-icon">🌾</div>
+                        <div class="combo-item-name">Espirulina Multicereal</div>
+                        <div class="combo-item-price">Bs 11.00</div>
+                    </div>
+                </div>
+                <div class="combo-price-container">
+                    <div>
+                        <span class="combo-old-price">Bs 42.00</span>
+                        <span class="combo-price">Bs 34.00</span>
+                    </div>
+                    <span class="combo-savings">¡Ahorra 19%!</span>
+                </div>
+                <button class="add-to-cart" onclick="addComboToCart(3)" style="margin-top: 1rem;">
+                    Agregar Combo al Carrito 🛒
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Productos Individuales -->
+    <h2 class="section-title">🥤 Nuestros Productos</h2>
+    
+    <div class="products-container" id="productsContainer">
+        <!-- Los productos se generarán aquí -->
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div class="overlay" id="overlay" onclick="toggleCart()"></div>
+    
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h2>🛒 Tu Carrito</h2>
+            <button class="close-cart" onclick="toggleCart()">✕</button>
+        </div>
+        
+        <!-- Promo Code Input -->
+        <div style="padding: 1rem; background: #f8f9fa; border-bottom: 1px solid #eee;">
+            <div style="display: flex; gap: 0.5rem;">
+                <input type="text" id="promoInput" placeholder="Código de descuento" 
+                    style="flex: 1; padding: 0.8rem; border: 2px solid #ddd; border-radius: 10px;">
+                <button onclick="applyPromoCode()" 
+                    style="background: #c44569; color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 10px; cursor: pointer; font-weight: bold;">
+                    Aplicar
+                </button>
+            </div>
+            <div id="promoMessage" style="margin-top: 0.5rem; font-size: 0.9rem;"></div>
+        </div>
+
+        <!-- Sistema de Puntos -->
+        <div class="points-panel" style="padding: 1rem; background: linear-gradient(135deg, #fff8e1, #ffecb3); border-bottom: 1px solid #eee;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <strong>⭐ Mis Puntos</strong>
+                <span id="pointsBalance" style="font-weight: bold; color: #c44569;">0 pts</span>
+            </div>
+            <p style="font-size: 0.85rem; margin: 0.3rem 0; color: #666;">Gana 1 punto por cada Bs 1 en compras. 10 puntos = Bs 1 de descuento.</p>
+            <div id="pointsDiscountRow" style="display: none; font-size: 0.9rem; margin: 0.3rem 0;">
+                <span style="color: #38ef7d;">✓ Descuento por puntos: -<span id="pointsDiscountAmount">Bs 0.00</span></span>
+                <span onclick="cancelPoints()" style="color: #ff416c; cursor: pointer; margin-left: 0.5rem;">✗ quitar</span>
+            </div>
+            <button onclick="redeemPoints()" style="width: 100%; background: #ffb300; color: white; border: none; padding: 0.7rem; border-radius: 10px; cursor: pointer; font-weight: bold; margin-top: 0.4rem;">
+                Canjear puntos 💰
+            </button>
+        </div>
+
+        <div class="cart-items" id="cartItems">
+            <!-- Items del carrito -->
+        </div>
+        <div class="cart-footer">
+            <div id="discountSection" style="display: none;">
+                <div class="discount-applied">
+                    <span>Descuento aplicado:</span>
+                    <span id="discountAmount">-Bs 0.00</span>
+                </div>
+            </div>
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="cartTotal">Bs 0.00</span>
+            </div>
+            <button class="checkout-btn" onclick="checkout()">Proceder al Pago 💳</button>
+        </div>
+    </div>
+
+    <!-- Botón flotante de WhatsApp -->
+    <a href="https://wa.me/59178299487" target="_blank" style="position: fixed; bottom: 20px; right: 20px; width: 60px; height: 60px; background: #25d366; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 999; font-size: 2rem;">💬</a>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">¡Producto agregado al carrito! ✓</div>
+
+    <script>
+        // Productos de la tienda con precios
+        const products = [
+            {
+                id: 1,
+                name: "Frappé 3 en 1",
+                price: 11,
+                oldPrice: 13,
+                description: "Café + Leche + Ganoderma Lucidum. Energía, sabor y bienestar en un solo vaso.",
+                benefits: ["Energía", "Concentración", "Inmunológico"],
+                color: 0x8B4513,
+                liquidColor: 0xD2691E,
+                image: "🥤",
+                badge: "-15%",
+                badgeType: "discount"
+            },
+            {
+                id: 2,
+                name: "Aloe Vera Refrescante",
+                price: 10,
+                oldPrice: null,
+                description: "100% natural. Fortalece el sistema inmunológico, mejora la digestión e hidrata tu cuerpo.",
+                benefits: ["100% Natural", "Digestión", "Hidratación"],
+                color: 0x90EE90,
+                liquidColor: 0xADFF2F,
+                image: "🌿",
+                badge: "NUEVO",
+                badgeType: "new"
+            },
+            {
+                id: 3,
+                name: "Malteada Cremosa",
+                price: 10,
+                oldPrice: 12,
+                description: "Café y Ganodema Lucidum. Más energía, fortalece tus defensas y mejora tu bienestar.",
+                benefits: ["Energía", "Defensas", "Bienestar"],
+                color: 0xF5F5DC,
+                liquidColor: 0xFFF8DC,
+                image: "🥛",
+                badge: "-17%",
+                badgeType: "discount"
+            },
+            {
+                id: 4,
+                name: "Café con Ganoderma",
+                price: 10,
+                oldPrice: null,
+                description: "Intenso, suave y delicioso. Puro sabor en cada sorbo con beneficios naturales.",
+                benefits: ["Intenso", "Suave", "Delicioso"],
+                color: 0x4A3728,
+                liquidColor: 0x6F4E37,
+                image: "☕",
+                badge: null,
+                badgeType: null
+            },
+            {
+                id: 5,
+                name: "Café Cremoso Premium",
+                price: 10,
+                oldPrice: 12,
+                description: "El sabor del café con la suavidad de la crema. Delicioso y único.",
+                benefits: ["Premium", "Crema Natural", "Energía"],
+                color: 0xD4A574,
+                liquidColor: 0xC68E5B,
+                image: "☕",
+                badge: "-17%",
+                badgeType: "discount"
+            },
+            {
+                id: 6,
+                name: "Espirulina Multicereal",
+                price: 11,
+                oldPrice: null,
+                description: "El poder de la espirulina y los cereales. Rica en nutrientes y energía natural.",
+                benefits: ["Nutrientes", "Multicereal", "Salud"],
+                color: 0x228B22,
+                liquidColor: 0x32CD32,
+                image: "🌾",
+                badge: "POPULAR",
+                badgeType: "new"
+            }
+        ];
+
+        // Combos disponibles
+        const combos = [
+            {
+                id: 1,
+                name: "Combo Energía Total",
+                items: [1, 4, 3],
+                comboPrice: 25
+            },
+            {
+                id: 2,
+                name: "Combo Saludable",
+                items: [2, 6, 5],
+                comboPrice: 25
+            },
+            {
+                id: 3,
+                name: "Combo Familiar",
+                items: [1, 2, 3, 6],
+                comboPrice: 34
+            }
+        ];
+
+        let cart = [];
+        let appliedPromo = null;
+        let promoDiscount = 0;
+
+        // ===== SISTEMA DE PUNTOS =====
+        // 1 punto por cada Bs 1 de compra | 10 puntos = Bs 1 de descuento
+        const POINTS_PER_BOLIVIANO = 1;
+        const POINTS_TO_BOLIVIANO = 10;
+        let userPoints = parseInt(localStorage.getItem('dalviaPoints')) || 0;
+        let pointsRedeemed = 0; // descuento en Bs aplicado por puntos
+        const WHATSAPP_NUMBER = '59178299487';
+
+        function savePoints() {
+            localStorage.setItem('dalviaPoints', userPoints);
+        }
+
+        function redeemPoints() {
+            const maxDiscount = Math.floor(userPoints / POINTS_TO_BOLIVIANO);
+            if (maxDiscount <= 0) {
+                showToast('No tienes puntos suficientes (mínimo 10 pts) 😢');
+                return;
+            }
+            pointsRedeemed = maxDiscount;
+            showToast(`¡${userPoints} puntos canjeados por Bs ${maxDiscount.toFixed(2)}! ⭐`);
+            updateCart();
+        }
+
+        function cancelPoints() {
+            pointsRedeemed = 0;
+            updateCart();
+        }
+
+        function updatePointsDisplay() {
+            const bal = document.getElementById('pointsBalance');
+            if (bal) bal.textContent = `${userPoints} pts`;
+            const row = document.getElementById('pointsDiscountRow');
+            const amt = document.getElementById('pointsDiscountAmount');
+            if (row && amt) {
+                if (pointsRedeemed > 0) {
+                    row.style.display = 'block';
+                    amt.textContent = `Bs ${pointsRedeemed.toFixed(2)}`;
+                } else {
+                    row.style.display = 'none';
+                }
+            }
+        }
+        const promoCodes = {
+            'DALVIA20': { type: 'percentage', value: 20, message: '20% de descuento aplicado' },
+            'BIENVENIDO15': { type: 'percentage', value: 15, message: '15% de descuento aplicado' },
+            'AMIGO3': { type: 'fixed', value: 3, message: 'Bs 3.00 de descuento aplicado' },
+            'CUMPLE': { type: 'freeItem', value: 0, message: '¡Producto gratis en tu cumpleaños!' },
+            'FRECUENTE': { type: 'percentage', value: 25, message: '25% de descuento por cliente frecuente' }
+        };
+
+        // Inicializar la tienda
+        function init() {
+            renderProducts();
+            updateCart();
+            updatePointsDisplay();
+            startHappyHourTimer();
+        }
+
+        // Renderizar productos
+        function renderProducts() {
+            const container = document.getElementById('productsContainer');
+            
+            products.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                
+                let badgeHTML = '';
+                if (product.badge) {
+                    badgeHTML = `<div class="product-badge ${product.badgeType}">${product.badge}</div>`;
+                }
+
+                let priceHTML = `<span class="price">Bs ${product.price.toFixed(2)}</span>`;
+                if (product.oldPrice) {
+                    const discount = Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100);
+                    priceHTML = `
+                        <span class="old-price">Bs ${product.oldPrice.toFixed(2)}</span>
+                        <span class="price">Bs ${product.price.toFixed(2)}</span>
+                        <span class="discount-badge">-${discount}%</span>
+                    `;
+                }
+                
+                card.innerHTML = `
+                    ${badgeHTML}
+                    <div class="product-3d" id="3d-${product.id}">
+                        <div class="rotate-hint">🖱️ Arrastra para rotar</div>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">${product.image} ${product.name}</h3>
+                        <p class="product-description">${product.description}</p>
+                        <div class="product-benefits">
+                            ${product.benefits.map(b => `<span class="benefit-tag">${b}</span>`).join('')}
+                        </div>
+                        <div class="price-container">
+                            ${priceHTML}
+                        </div>
+                        <button class="add-to-cart" onclick="addToCart(${product.id})">
+                            🛒 Agregar al Carrito
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+                
+                // Crear escena 3D después de que el elemento esté en el DOM
+                setTimeout(() => create3DScene(product), 100);
+            });
+        }
+
+        // Crear escena 3D para cada producto
+        function create3DScene(product) {
+            const container = document.getElementById(`3d-${product.id}`);
+            if (!container) return;
+
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            // Escena
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf0f0f0);
+
+            // Cámara
+            const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+            camera.position.z = 5;
+
+            // Renderer
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.shadowMap.enabled = true;
+            container.appendChild(renderer.domElement);
+
+            // Controles
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableZoom = false;
+            controls.enablePan = false;
+            controls.autoRotate = true;
+            controls.autoRotateSpeed = 2;
+
+            // Luces
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(5, 10, 7.5);
+            directionalLight.castShadow = true;
+            scene.add(directionalLight);
+
+            const pointLight = new THREE.PointLight(0xffffff, 0.5);
+            pointLight.position.set(-5, 5, -5);
+            scene.add(pointLight);
+
+            // Crear vaso 3D
+            const cupGroup = new THREE.Group();
+
+            // Vaso exterior (transparente)
+            const cupGeometry = new THREE.CylinderGeometry(1.2, 0.8, 3, 32, 1, true);
+            const cupMaterial = new THREE.MeshPhysicalMaterial({
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0.3,
+                roughness: 0.1,
+                metalness: 0.1,
+                side: THREE.DoubleSide
+            });
+            const cup = new THREE.Mesh(cupGeometry, cupMaterial);
+            cupGroup.add(cup);
+
+            // Líquido
+            const liquidGeometry = new THREE.CylinderGeometry(1.1, 0.7, 2.2, 32);
+            const liquidMaterial = new THREE.MeshStandardMaterial({
+                color: product.liquidColor,
+                roughness: 0.3,
+                metalness: 0.1
+            });
+            const liquid = new THREE.Mesh(liquidGeometry, liquidMaterial);
+            liquid.position.y = -0.3;
+            cupGroup.add(liquid);
+
+            // Espuma/Crema superior
+            const foamGeometry = new THREE.CylinderGeometry(1.15, 1.1, 0.4, 32);
+            const foamMaterial = new THREE.MeshStandardMaterial({
+                color: 0xFFFDD0,
+                roughness: 0.8
+            });
+            const foam = new THREE.Mesh(foamGeometry, foamMaterial);
+            foam.position.y = 1.1;
+            cupGroup.add(foam);
+
+            // Pajita
+            const strawGeometry = new THREE.CylinderGeometry(0.08, 0.08, 2.5, 16);
+            const strawMaterial = new THREE.MeshStandardMaterial({
+                color: product.color,
+                roughness: 0.5
+            });
+            const straw = new THREE.Mesh(strawGeometry, strawMaterial);
+            straw.position.set(0.5, 1.2, 0);
+            straw.rotation.z = 0.2;
+            cupGroup.add(straw);
+
+            // Hielos (pequeños cubos)
+            for (let i = 0; i < 3; i++) {
+                const iceGeometry = new THREE.BoxGeometry(0.3, 0.3, 0.3);
+                const iceMaterial = new THREE.MeshPhysicalMaterial({
+                    color: 0xffffff,
+                    transparent: true,
+                    opacity: 0.6,
+                    roughness: 0.1
+                });
+                const ice = new THREE.Mesh(iceGeometry, iceMaterial);
+                ice.position.set(
+                    Math.random() * 0.8 - 0.4,
+                    0.8 + Math.random() * 0.3,
+                    Math.random() * 0.8 - 0.4
+                );
+                ice.rotation.set(
+                    Math.random() * Math.PI,
+                    Math.random() * Math.PI,
+                    Math.random() * Math.PI
+                );
+                cupGroup.add(ice);
+            }
+
+            // Sombra
+            cupGroup.rotation.x = 0.1;
+            scene.add(cupGroup);
+
+            // Animación
+            function animate() {
+                requestAnimationFrame(animate);
+                controls.update();
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            // Responsive
+            window.addEventListener('resize', () => {
+                const newWidth = container.clientWidth;
+                const newHeight = container.clientHeight;
+                camera.aspect = newWidth / newHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(newWidth, newHeight);
+            });
+        }
+
+        // Happy Hour Timer
+        function startHappyHourTimer() {
+            setInterval(() => {
+                const now = new Date();
+                const start = new Date();
+                start.setHours(14, 0, 0);
+                const end = new Date();
+                end.setHours(17, 0, 0);
+                
+                let target;
+                if (now < start) {
+                    target = start;
+                } else if (now > end) {
+                    target = new Date();
+                    target.setDate(target.getDate() + 1);
+                    target.setHours(14, 0, 0);
+                } else {
+                    document.getElementById('happyHourTimer').textContent = "¡AHORA ACTIVO!";
+                    return;
+                }
+                
+                const diff = target - now;
+                const hours = Math.floor(diff / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                
+                document.getElementById('happyHourTimer').textContent = 
+                    `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        // Carrito funcionalidad
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+
+            updateCart();
+            showToast('¡Producto agregado al carrito! ✓');
+        }
+
+        function addComboToCart(comboId) {
+            const combo = combos.find(c => c.id === comboId);
+            const comboItem = {
+                id: `combo-${combo.id}`,
+                name: combo.name,
+                price: combo.comboPrice,
+                image: '🎁',
+                quantity: 1,
+                isCombo: true
+            };
+
+            const existingItem = cart.find(item => item.id === comboItem.id);
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push(comboItem);
+            }
+
+            updateCart();
+            showToast('¡Combo agregado al carrito! 🎁');
+        }
+
+        function removeFromCart(itemId) {
+            cart = cart.filter(item => item.id !== itemId);
+            updateCart();
+        }
+
+        function updateQuantity(itemId, change) {
+            const item = cart.find(item => item.id === itemId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    removeFromCart(itemId);
+                } else {
+                    updateCart();
+                }
+            }
+        }
+
+        function applyPromo(code) {
+            document.getElementById('promoInput').value = code;
+            applyPromoCode();
+        }
+
+        function applyPromoCode() {
+            const code = document.getElementById('promoInput').value.toUpperCase().trim();
+            const promoMessage = document.getElementById('promoMessage');
+            
+            if (promoCodes[code]) {
+                appliedPromo = promoCodes[code];
+                promoMessage.innerHTML = `<span style="color: #38ef7d;">✓ ${appliedPromo.message}</span>`;
+                showToast('¡Código aplicado exitosamente! 🎉');
+            } else {
+                appliedPromo = null;
+                promoMessage.innerHTML = `<span style="color: #ff416c;">✗ Código inválido</span>`;
+            }
+            updateCart();
+        }
+
+        function updateCart() {
+            const cartCount = document.getElementById('cartCount');
+            const cartItems = document.getElementById('cartItems');
+            const cartTotal = document.getElementById('cartTotal');
+            const discountSection = document.getElementById('discountSection');
+            const discountAmount = document.getElementById('discountAmount');
+
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            // Calcular descuento por código promocional
+            let discount = 0;
+            if (appliedPromo) {
+                if (appliedPromo.type === 'percentage') {
+                    discount = subtotal * (appliedPromo.value / 100);
+                } else if (appliedPromo.type === 'fixed') {
+                    discount = appliedPromo.value;
+                }
+            }
+
+            // No canjear más puntos que el total disponible
+            pointsRedeemed = Math.min(pointsRedeemed, Math.floor(userPoints / POINTS_TO_BOLIVIANO));
+
+            const total = Math.max(0, subtotal - discount - pointsRedeemed);
+
+            cartCount.textContent = totalItems;
+            cartTotal.textContent = `Bs ${total.toFixed(2)}`;
+
+            if (discount > 0) {
+                discountSection.style.display = 'block';
+                discountAmount.textContent = `-Bs ${discount.toFixed(2)}`;
+            } else {
+                discountSection.style.display = 'none';
+            }
+
+            updatePointsDisplay();
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p style="text-align: center; padding: 2rem; color: #999;">Tu carrito está vacío 🛒</p>';
+            } else {
+                cartItems.innerHTML = cart.map(item => `
+                    <div class="cart-item">
+                        <div style="font-size: 2rem;">${item.image}</div>
+                        <div class="cart-item-info">
+                            <div class="cart-item-title">${item.name}</div>
+                            <div class="cart-item-price">Bs ${item.price.toFixed(2)}</div>
+                        </div>
+                        <div class="quantity-controls">
+                            <button class="quantity-btn" onclick="updateQuantity('${item.id}', -1)">-</button>
+                            <span>${item.quantity}</span>
+                            <button class="quantity-btn" onclick="updateQuantity('${item.id}', 1)">+</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cartSidebar');
+            const overlay = document.getElementById('overlay');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function checkout() {
+            if (cart.length === 0) {
+                alert('Tu carrito está vacío. ¡Agrega algunos productos! 🥤');
+                return;
+            }
+
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            let discount = 0;
+            if (appliedPromo) {
+                if (appliedPromo.type === 'percentage') {
+                    discount = subtotal * (appliedPromo.value / 100);
+                } else if (appliedPromo.type === 'fixed') {
+                    discount = appliedPromo.value;
+                }
+            }
+            const pointsDiscount = pointsRedeemed;
+            const total = Math.max(0, subtotal - discount - pointsDiscount);
+
+            // Acumular puntos por la compra (1 punto por cada Bs 1)
+            const earnedPoints = Math.floor(total * POINTS_PER_BOLIVIANO);
+
+            // Construir mensaje del pedido para WhatsApp
+            let msg = '¡Hola Dalvia Pop! 🥤 Quiero hacer este pedido:\n\n';
+            cart.forEach(item => {
+                msg += `• ${item.quantity} x ${item.name} — Bs ${(item.price * item.quantity).toFixed(2)}\n`;
+            });
+            msg += `\nSubtotal: Bs ${subtotal.toFixed(2)}\n`;
+            if (discount > 0) {
+                msg += `Descuento (promo): -Bs ${discount.toFixed(2)}\n`;
+            }
+            if (pointsDiscount > 0) {
+                msg += `Descuento (puntos): -Bs ${pointsDiscount.toFixed(2)}\n`;
+            }
+            msg += `*TOTAL: Bs ${total.toFixed(2)}*\n\n`;
+            msg += `⭐ Puntos ganados con esta compra: ${earnedPoints}`;
+
+            // Actualizar puntos del usuario
+            userPoints = userPoints - (pointsDiscount * POINTS_TO_BOLIVIANO) + earnedPoints;
+            savePoints();
+
+            // Abrir WhatsApp con el pedido
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+
+            showToast(`¡Pedido enviado por WhatsApp! Ganaste ${earnedPoints} pts ⭐`);
+
+            // Vaciar carrito
+            cart = [];
+            appliedPromo = null;
+            pointsRedeemed = 0;
+            document.getElementById('promoInput').value = '';
+            document.getElementById('promoMessage').innerHTML = '';
+            updateCart();
+            toggleCart();
+        }
+
+        // Iniciar
+        init();
+    </script>
+</body>
+</html>
